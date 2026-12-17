@@ -1,7 +1,7 @@
 id,name,description,rarity,unlock_code,image
-001,Newton,One newton of force, directed to the right.,Common,LG3738CZTM,
-002,Broken Pencil,Would you please pick up after yourself?,Common,MU2GFUT86I,
-003,Card 003,Add card description here.,Common,OWOW7T8IMR,
+001,Newton,One newton of force, directed to the right.,Common,LG3738CZTM,images/card001.png
+002,Broken Pencil,Would you please pick up after yourself?,Common,MU2GFUT86I,images/card002.png
+003,Card 003,Add card description here.,Common,OWOW7T8IMR,images/card003.png
 004,Card 004,Add card description here.,Common,WDSWI5L4J7,
 005,Card 005,Add card description here.,Common,E4O7DQLQXT,
 006,Card 006,Add card description here.,Common,4OS56GKHHA,

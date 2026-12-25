@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Create Account | Science Card Vault</title>
+<style>
+:root{font-family:system-ui,sans-serif;color-scheme:dark;background:#0b1222;color:#f1f6ff}*{box-sizing:border-box}body{margin:0}header{padding:28px 18px;text-align:center;background:linear-gradient(120deg,#203b6a,#17213b)}h1{margin:0;font-size:clamp(1.7rem,5vw,2.4rem)}main{max-width:660px;margin:24px auto;padding:0 16px}.panel{background:#1a2943;border:1px solid #425777;border-radius:16px;padding:24px;margin-bottom:18px;box-shadow:0 10px 30px #0002}h2{margin-top:0}label{display:block;font-weight:650;margin:18px 0 7px}input{display:block;width:100%;padding:13px;background:#0e1a30;color:#fff;border:1px solid #8499bc;border-radius:9px;font:inherit}button,.linkbtn{display:inline-block;padding:12px 18px;border-radius:9px;border:0;background:#78d7f8;color:#091625;font:inherit;font-weight:750;cursor:pointer;text-decoration:none}button:disabled{opacity:.55;cursor:wait}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}.secondary{background:#314766;color:#fff}.muted{color:#c7d4e7;line-height:1.5}.hint{font-size:.9rem}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}.result{background:#102c31;border:1px solid #69c9b0}.credentials{display:grid;grid-template-columns:1fr 1fr;gap:12px}.credential{padding:16px;background:#0c1c2c;border-radius:10px}.credential strong{display:block;font-size:1.5rem;letter-spacing:.08em;overflow-wrap:anywhere}.credential span{font-size:.85rem;color:#c3d7e5}.warning{color:#ffe0a0}#status{min-height:1.4em}a{color:#9ee4ff}@media(max-width:430px){.credentials{grid-template-columns:1fr}.panel{padding:18px}}
+</style></head><body><header><h1>✦ Science Card Vault</h1><p>Create your own science card collection</p></header><main>
+<section id="formPanel" class="panel"><h2>Create your collection</h2><p class="muted">Enter the registration code your science teacher gave your class. Your class period is assigned automatically.</p>
+<form id="registerForm"><label for="registration">Class registration code</label><input id="registration" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter teacher-provided code" required aria-describedby="registrationHint"><p id="registrationHint" class="muted hint">Ask your teacher if you do not have a code.</p>
+<label for="username">Username (optional)</label><input id="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" spellcheck="false" placeholder="CosmicExplorer" aria-describedby="usernameHint"><p id="usernameHint" class="muted hint">3–20 letters, numbers, or underscores. Do not use your real name or school ID.</p>
+<div class="row"><button id="createButton" type="submit">Create My Collection</button><a href="index.html">Already have an account? Sign in</a></div></form></section>
+<section id="resultPanel" class="panel result" hidden><h2>🎉 Your collection is ready!</h2><p class="warning"><strong>Save these credentials now.</strong> Your PIN is shown only once and cannot be retrieved from this page later.</p><div class="credentials"><div class="credential"><span>Collection number</span><strong id="numberOut"></strong></div><div class="credential"><span>Private PIN</span><strong id="pinOut"></strong></div></div><p class="muted">Keep your PIN private. Do not post a screenshot or share it with classmates. If you lose it, ask your teacher for help.</p><div class="row"><button type="button" id="copyButton" class="secondary">Copy credentials</button><a class="linkbtn" href="index.html">Go to Sign In</a></div><p id="copyStatus" role="status" aria-live="polite"></p></section>
+<p id="status" role="status" aria-live="polite"></p></main>
+<script>
+(()=>{'use strict';
+const SUPABASE_URL='https://gubbyygtsjgfxioohrtt.supabase.co';
+// Replace ONLY this public key. NEVER paste a secret or service-role key here.
+const PUBLISHABLE_KEY='PASTE_YOUR_SB_PUBLISHABLE_KEY_HERE';
+const $=id=>document.getElementById(id);let created=false;let credentialText='';
+$('registerForm').addEventListener('submit',async event=>{event.preventDefault();if(created)return;
+ const registration_code=$('registration').value.trim().toUpperCase();const username=$('username').value.trim();
+ if(!/^[A-Z0-9-]{12,64}$/.test(registration_code)){$('status').textContent='Enter a valid class registration code (12–64 characters).';return}
+ if(username&&!/^[A-Za-z0-9_]{3,20}$/.test(username)){$('status').textContent='Username must be 3–20 letters, numbers, or underscores.';return}
+ if(PUBLISHABLE_KEY.startsWith('PASTE_')){$('status').textContent='Website setup is incomplete. Ask your teacher to configure the publishable key.';return}
+ const button=$('createButton');button.disabled=true;$('status').textContent='Creating your collection…';
+ try{const response=await fetch(`${SUPABASE_URL}/functions/v1/student-register`,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLISHABLE_KEY},body:JSON.stringify({registration_code,username}),cache:'no-store'});
+ let data;try{data=await response.json()}catch{throw Error('Could not read the server response. Ask your teacher to check CORS and function logs.')}
+ if(!response.ok||data.success!==true)throw Error(data.error||'Account creation failed.');
+ if(!/^\d{6}$/.test(String(data.collection_number))||!/^\d{8}$/.test(String(data.pin)))throw Error('Unexpected account response. Ask your teacher for help.');
+ created=true;credentialText=`Science Card Vault\nCollection number: ${data.collection_number}\nPIN: ${data.pin}`;
+ $('numberOut').textContent=data.collection_number;$('pinOut').textContent=data.pin;
+ $('formPanel').hidden=true;$('resultPanel').hidden=false;$('status').textContent='Account created. Save your credentials before leaving this page.';
+ }catch(error){$('status').textContent=error instanceof Error?error.message:'Unable to create account.';button.disabled=false}
+ });
+ $('copyButton').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(credentialText);$('copyStatus').textContent='Copied. Store this privately and clear the clipboard on a shared device.'}catch{$('copyStatus').textContent='Copy unavailable. Write down your credentials privately.'}});
+})();
+</script></body></html>
